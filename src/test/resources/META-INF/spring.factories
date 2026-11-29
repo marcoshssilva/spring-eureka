@@ -1,0 +1,2 @@
+org.springframework.test.context.TestExecutionListener=\
+com.github.marcoshssilva.eureka.support.CacheClearingTestExecutionListener

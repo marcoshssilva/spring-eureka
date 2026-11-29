@@ -3,6 +3,7 @@ package com.github.marcoshssilva.eureka.domain.repositories;
 import com.github.marcoshssilva.eureka.domain.entities.User;
 import com.github.marcoshssilva.eureka.domain.tasks.InitMetricsUserIfNotExistsTask;
 import com.github.marcoshssilva.eureka.domain.tasks.InitSuperUserIfNotExistsTask;
+import com.github.marcoshssilva.eureka.support.TestUsernames;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,28 +33,30 @@ class UserRepositoryTests {
 
     @Test
     void testSaveAndGetById() {
-        User user = new User("tester", "password", true, null);
+        String username = TestUsernames.unique("tester");
+        User user = new User(username, "password", true, null);
         userRepository.save(user);
 
-        Optional<User> found = userRepository.findById("tester");
+        Optional<User> found = userRepository.findById(username);
         assertTrue(found.isPresent());
-        assertEquals("tester", found.get().getUsername());
+        assertEquals(username, found.get().getUsername());
     }
 
     @Test
     void testFindByUsername() {
-        User user = new User("tester2", "password", true, null);
+        String username = TestUsernames.unique("tester");
+        User user = new User(username, "password", true, null);
         userRepository.save(user);
 
-        Optional<User> found = userRepository.findByUsername("tester2");
+        Optional<User> found = userRepository.findByUsername(username);
         assertTrue(found.isPresent());
-        assertEquals("tester2", found.get().getUsername());
+        assertEquals(username, found.get().getUsername());
     }
 
     @Test
     void testPagination() {
         for (int i = 0; i < 10; i++) {
-            userRepository.save(new User("user" + i, "pass", true, null));
+            userRepository.save(new User(TestUsernames.unique("user" + i), "pass", true, null));
         }
 
         Page<User> page = userRepository.findAll(PageRequest.of(0, 5));
@@ -63,11 +66,12 @@ class UserRepositoryTests {
 
     @Test
     void testDelete() {
-        User user = new User("deluser", "pass", true, null);
+        String username = TestUsernames.unique("deluser");
+        User user = new User(username, "pass", true, null);
         userRepository.save(user);
-        assertTrue(userRepository.findById("deluser").isPresent());
+        assertTrue(userRepository.findById(username).isPresent());
 
         userRepository.delete(user);
-        assertFalse(userRepository.findById("deluser").isPresent());
+        assertFalse(userRepository.findById(username).isPresent());
     }
 }
