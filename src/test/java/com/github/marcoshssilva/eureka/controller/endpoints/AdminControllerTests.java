@@ -5,6 +5,7 @@ import com.github.marcoshssilva.eureka.controller.data.requests.AdminCreateUserR
 import com.github.marcoshssilva.eureka.controller.data.requests.AdminResetPasswordRequestBodyDto;
 import com.github.marcoshssilva.eureka.controller.data.requests.AdminUpdateUserRequestBodyDto;
 import com.github.marcoshssilva.eureka.domain.services.UserManagementService;
+import com.github.marcoshssilva.eureka.support.TestUsernames;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AdminControllerTests {
 
     private MockMvc mockMvc;
+    private String username;
 
     @Autowired
     private WebApplicationContext context;
@@ -48,20 +50,16 @@ class AdminControllerTests {
     @BeforeEach
     void setup() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        // Remove tester if exists to have a clean state for each test
-        try {
-            userManagementService.deleteUser("tester");
-        } catch (Exception _) {
-            // Ignored: user might not exist
-        }
+        // Each test works on its own user, so no state is shared between tests
+        username = TestUsernames.unique("tester");
     }
 
     @Test
     void testResetPassword() throws Exception {
         // Create user first
-        userManagementService.createUser("tester", "password", true, new String[]{"CLIENT"});
+        userManagementService.createUser(username, "password", true, new String[]{"CLIENT"});
 
-        AdminResetPasswordRequestBodyDto body = new AdminResetPasswordRequestBodyDto("tester", "newPass");
+        AdminResetPasswordRequestBodyDto body = new AdminResetPasswordRequestBodyDto(username, "newPass");
 
         mockMvc.perform(post("/api/admin/reset-password")
                 .with(csrf())
@@ -73,7 +71,7 @@ class AdminControllerTests {
 
     @Test
     void testCreateUser() throws Exception {
-        AdminCreateUserRequestBodyDto body = new AdminCreateUserRequestBodyDto("tester", "password", true, new UserRoles[]{UserRoles.CLIENT});
+        AdminCreateUserRequestBodyDto body = new AdminCreateUserRequestBodyDto(username, "password", true, new UserRoles[]{UserRoles.CLIENT});
 
         mockMvc.perform(post("/api/admin/create-user")
                 .with(csrf())
@@ -86,9 +84,9 @@ class AdminControllerTests {
     @Test
     void testUpdateUser() throws Exception {
         // Create user first
-        userManagementService.createUser("tester", "password", true, new String[]{"CLIENT"});
+        userManagementService.createUser(username, "password", true, new String[]{"CLIENT"});
 
-        AdminUpdateUserRequestBodyDto body = new AdminUpdateUserRequestBodyDto("tester", new UserRoles[]{UserRoles.CLIENT});
+        AdminUpdateUserRequestBodyDto body = new AdminUpdateUserRequestBodyDto(username, new UserRoles[]{UserRoles.CLIENT});
 
         mockMvc.perform(post("/api/admin/update-user")
                 .with(csrf())
@@ -101,9 +99,9 @@ class AdminControllerTests {
     @Test
     void testDeleteUser() throws Exception {
         // Create user first
-        userManagementService.createUser("tester", "password", true, new String[]{"CLIENT"});
+        userManagementService.createUser(username, "password", true, new String[]{"CLIENT"});
 
-        mockMvc.perform(delete("/api/admin/delete-user/tester")
+        mockMvc.perform(delete("/api/admin/delete-user/" + username)
                 .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"));
@@ -112,9 +110,9 @@ class AdminControllerTests {
     @Test
     void testEnableUser() throws Exception {
         // Create user first
-        userManagementService.createUser("tester", "password", false, new String[]{"CLIENT"});
+        userManagementService.createUser(username, "password", false, new String[]{"CLIENT"});
 
-        mockMvc.perform(put("/api/admin/enable-user/tester")
+        mockMvc.perform(put("/api/admin/enable-user/" + username)
                 .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"));
@@ -123,9 +121,9 @@ class AdminControllerTests {
     @Test
     void testDisableUser() throws Exception {
         // Create user first
-        userManagementService.createUser("tester", "password", true, new String[]{"CLIENT"});
+        userManagementService.createUser(username, "password", true, new String[]{"CLIENT"});
 
-        mockMvc.perform(put("/api/admin/disable-user/tester")
+        mockMvc.perform(put("/api/admin/disable-user/" + username)
                 .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"));
@@ -157,7 +155,7 @@ class AdminControllerTests {
 
     @Test
     void testCreateUser_Duplicate() throws Exception {
-        AdminCreateUserRequestBodyDto body = new AdminCreateUserRequestBodyDto("tester", "password", true, new UserRoles[]{UserRoles.CLIENT});
+        AdminCreateUserRequestBodyDto body = new AdminCreateUserRequestBodyDto(username, "password", true, new UserRoles[]{UserRoles.CLIENT});
         
         // Create user once
         mockMvc.perform(post("/api/admin/create-user")

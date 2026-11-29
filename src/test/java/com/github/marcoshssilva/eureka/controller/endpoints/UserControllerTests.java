@@ -2,6 +2,7 @@ package com.github.marcoshssilva.eureka.controller.endpoints;
 
 import com.github.marcoshssilva.eureka.controller.data.requests.UserChangePasswordRequestBodyDto;
 import com.github.marcoshssilva.eureka.domain.services.UserManagementService;
+import com.github.marcoshssilva.eureka.support.TestUsernames;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserControllerTests {
 
     private MockMvc mockMvc;
+    private String username;
 
     @Autowired
     private WebApplicationContext context;
@@ -47,20 +49,14 @@ class UserControllerTests {
     @BeforeEach
     void setup() throws Exception {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        // Remove tester if exists to have a clean state for each test
-        try {
-            if (!userDetailsManager.userExists("tester")) {
-                // Create user with known password
-                userManagementService.createUser("tester", "oldPass", true, new String[]{"CLIENT"});
-            }
-        } catch (Exception _) {
-            // Ignored: user might not exist
-        }
+        // Each test gets its own user with a known password, so no state is shared between tests
+        username = TestUsernames.unique("tester");
+        userManagementService.createUser(username, "oldPass", true, new String[]{"CLIENT"});
     }
 
     @Test
     void testChangePassword() throws Exception {
-        UserDetails userDetails = userDetailsManager.loadUserByUsername("tester");
+        UserDetails userDetails = userDetailsManager.loadUserByUsername(username);
 
         UserChangePasswordRequestBodyDto body = new UserChangePasswordRequestBodyDto("newPass", "oldPass");
         
@@ -75,7 +71,7 @@ class UserControllerTests {
 
     @Test
     void testChangePassword_WrongOldPassword() throws Exception {
-        UserDetails userDetails = userDetailsManager.loadUserByUsername("tester");
+        UserDetails userDetails = userDetailsManager.loadUserByUsername(username);
 
         UserChangePasswordRequestBodyDto body = new UserChangePasswordRequestBodyDto("newPass", "wrongOldPass");
         

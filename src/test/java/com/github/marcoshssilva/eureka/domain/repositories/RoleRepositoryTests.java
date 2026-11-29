@@ -5,6 +5,7 @@ import com.github.marcoshssilva.eureka.domain.entities.RolePK;
 import com.github.marcoshssilva.eureka.domain.entities.User;
 import com.github.marcoshssilva.eureka.domain.tasks.InitMetricsUserIfNotExistsTask;
 import com.github.marcoshssilva.eureka.domain.tasks.InitSuperUserIfNotExistsTask;
+import com.github.marcoshssilva.eureka.support.TestUsernames;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,28 +35,30 @@ class RoleRepositoryTests {
 
     @Test
     void testSaveAndFindAllByUsername() {
-        User user = new User("tester", "pass", true, null);
+        String username = TestUsernames.unique("tester");
+        User user = new User(username, "pass", true, null);
         userRepository.save(user);
 
         Role role = new Role(new RolePK(user, "ROLE_ADMIN"));
         roleRepository.save(role);
 
-        Set<Role> roles = roleRepository.findAllByUsername("tester");
+        Set<Role> roles = roleRepository.findAllByUsername(username);
         assertEquals(1, roles.size());
         assertTrue(roles.stream().anyMatch(r -> r.getId().authority().equals("ROLE_ADMIN")));
     }
 
     @Test
     void testDeleteAllByUsername() {
-        User user = new User("tester2", "pass", true, null);
+        String username = TestUsernames.unique("tester");
+        User user = new User(username, "pass", true, null);
         userRepository.save(user);
 
         roleRepository.save(new Role(new RolePK(user, "ROLE_ADMIN")));
         roleRepository.save(new Role(new RolePK(user, "ROLE_USER")));
 
-        assertEquals(2, roleRepository.findAllByUsername("tester2").size());
+        assertEquals(2, roleRepository.findAllByUsername(username).size());
 
-        roleRepository.deleteAllById_User_Username("tester2");
-        assertEquals(0, roleRepository.findAllByUsername("tester2").size());
+        roleRepository.deleteAllById_User_Username(username);
+        assertEquals(0, roleRepository.findAllByUsername(username).size());
     }
 }
