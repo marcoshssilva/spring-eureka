@@ -13,11 +13,19 @@
 	<version>0.1.0-RC-SNAPSHOT</version>
 	<name>spring-eureka</name>
 	<description>Eureka service discovery to Spring Boot Apps and supported as NodeJS, Quarkus, Micrometer or FastAPI</description>
+	<scm>
+		<connection>scm:git:https://github.com/marcoshssilva/spring-eureka.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/marcoshssilva/spring-eureka.git</developerConnection>
+		<tag>HEAD</tag>
+		<url>https://github.com/marcoshssilva/spring-eureka</url>
+	</scm>
 	<properties>
 		<java.version>25</java.version>
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
 		<jacoco.version>0.8.15</jacoco.version>
 		<jacoco.skip>false</jacoco.skip>
+		<sonar.organization>marcoshssilva</sonar.organization>
+		<sonar.projectKey>marcoshssilva_spring-eureka</sonar.projectKey>
 	</properties>
 	<dependencies>
 		<dependency>
